@@ -1,0 +1,462 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm,includeheadfoot]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{RGB}{26,59,93}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,pdftitle={A probabilistic Komlos--Steinitz theorem}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Probabilistic Koml\'os--Steinitz}
+\fancyhead[R]{\small\sffamily Proof notes}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\allowdisplaybreaks[2]
+\begin{document}
+{\color{navy}\sffamily\small DISCREPANCY THEORY \hfill EXPOSITORY NOTES}
+\vspace{5mm}
+
+{\LARGE\bfseries A probabilistic Koml\'os--Steinitz theorem\par}
+\vspace{2mm}
+{\large Many signings with a small endpoint and a bounded path\par}
+\vspace{4mm}
+
+\begin{theorem}\label{thm:main}
+There are absolute constants $c_0,C>0$ with the following property. Let $v_1,\ldots,v_n\in\R^d$, where $d\ge1$ and $\norm{v_i}_2\le1$, and let $\eps_1,\ldots,\eps_n$ be independent uniform signs. Write
+\[
+ S_k=\sum_{i=1}^k\eps_i v_i,\qquad \tau=\sum_{i=1}^n\norm{v_i}_2^2.
+\]
+For all $R,L\ge c_0$,
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ \PP\left(\norm{S_n}_\infty\le R,\ \max_{0\le k\le n}\norm{S_k}_2\le L\sqrt d\right)
+ \ge \exp\left(-C\frac{\tau}{\min(R^2,L^2)}\right).}
+\end{equation}
+\end{theorem}
+Here $S_0=0$, $\norm{x}_2=(\sum_j x_j^2)^{1/2}$ and $\norm{x}_\infty=\max_j|x_j|$. The vectors remain in their given order. The constants do not depend on the number of vectors or the dimension. In particular, when $R=L=t$ the lower bound is $e^{-C\tau/t^2}$.
+
+The key point is that \emph{the same signs} must achieve both bounds. The proof has two parts. First, a short blocking argument converts a simultaneous existence theorem into a probability estimate. Second, we prove that existence theorem by adapting the contracted-path proof of Euclidean Steinitz. We include all analytic ingredients, including a proof of the Gaussian correlation inequality in the appendix. No matrix discrepancy result is needed.
+
+\paragraph{Reading guide.} Section~\ref{sec:prob} proves the probability estimate from a single signing lemma. Sections~\ref{sec:round}--\ref{sec:combine} prove that lemma. Section~\ref{sec:sharp} proves the matching worst-case upper bound when $R=L$. The appendix is independent of the other proof details.
+
+\section{From one good signing to many}\label{sec:prob}
+\begin{lemma}[Simultaneous deterministic signing]\label{lem:det}
+There is an absolute constant $K\ge1$ such that any sequence $w_1,\ldots,w_b\in\R^d$ with $\norm{w_j}_2\le1$ admits signs $\delta_j$ satisfying both
+\[
+ \norm{\sum_{j=1}^b\delta_jw_j}_\infty\le K,
+ \qquad
+ \max_{\ell\le b}\norm{\sum_{j=1}^\ell\delta_jw_j}_2\le K\sqrt d.
+\]
+\end{lemma}
+This is stronger than the two individual existence theorems, which could give different signings. We prove it below. For now assume it.
+
+We need one elementary probability fact. For any vectors $u_1,\ldots,u_m$ and independent fair signs $\eta_i$, let $X_j=\sum_{i\le j}\eta_i u_i$. Then
+\begin{equation}\label{eq:max}
+ \PP\left(\max_j\norm{X_j}_2\ge a\right)\le a^{-2}\sum_i\norm{u_i}_2^2\qquad(a>0).
+\end{equation}
+Indeed, $\E\norm{X_m}_2^2=\sum_i\norm{u_i}_2^2$ by independence and zero means. If the first crossing of $a$ occurs at time $j$, condition on the signs up to that time. The conditional expected final squared norm is $\norm{X_j}_2^2+\sum_{i>j}\norm{u_i}_2^2\ge a^2$. Sum over the disjoint first-crossing events to obtain \eqref{eq:max}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Lemma~\ref{lem:det}]
+Set $t=\min(R,L)$ and $m=t^2/(64K^2)$. We may assume $t\ge8K$, so $m\ge1$.
+
+\emph{Small total energy.} If $\tau<m$, the event $\max_k\norm{S_k}_2<t$ implies both desired bounds. By \eqref{eq:max}, its probability is at least $1-\tau/t^2\ge e^{-2\tau/t^2}$, using $1-x\ge e^{-2x}$ for $0\le x\le1/2$.
+
+\emph{Partition into blocks.} Otherwise, partition the sequence greedily into consecutive blocks $B_1,\ldots,B_b$, placing as many successive vectors in each block as possible subject to $\sum_{i\in B_j}\norm{v_i}_2^2\le m$. This is possible since individual squared norms are at most one. The combined energy of any two consecutive blocks exceeds $m$. Pairing blocks gives $b\le1+2\tau/m\le3\tau/m$.
+
+\emph{Choose internal signs.} Take independent fair signs $\eta_i$ on the individual vectors. By \eqref{eq:max}, with probability at least $3/4$ in any block, every partial sum starting at its beginning has norm at most $2\sqrt m$. These events are independent across blocks. With probability at least $(3/4)^b$ they all hold. In this case the block sums
+\[
+ w_j=\sum_{i\in B_j}\eta_i v_i
+\]
+have norm at most $2\sqrt m$.
+
+\emph{Flip whole blocks.} Apply Lemma~\ref{lem:det} to $w_j/(2\sqrt m)$. It supplies a choice of block signs $\delta_j$ such that the full signed block sum has infinity norm at most $2K\sqrt m=t/4$, and each block-boundary sum has Euclidean norm at most $2K\sqrt{md}=t\sqrt d/4$. Set $\eps_i=\delta_j\eta_i$ for $i\in B_j$. A prefix inside a block differs from its starting boundary by at most $2\sqrt m=t/(4K)$. Hence every prefix has norm at most $t\sqrt d/2$. Both requested bounds hold.
+
+\emph{Count the signs.} Now choose the block signs independently and uniformly at random, independently of $\eta$. Given any successful internal choice $\eta$, at least one of the $2^b$ block-sign choices works. Therefore the probability of success is at least
+\[
+ (3/4)^b2^{-b}=(3/8)^b\ge\exp\left(-192K^2\log(8/3)\frac{\tau}{t^2}\right).
+\]
+Finally, $\eps$ is itself a vector of independent fair signs: for each fixed $\delta$, multiplying the independent $\eta_i$ by the prescribed block signs is a bijection of $\{-1,1\}^n$. This proves \eqref{eq:main} with a sufficiently large absolute $C$.
+\end{proof}
+
+The rest of the proof establishes Lemma~\ref{lem:det}. The main idea is to construct a smooth probability density supported in a convex region of suitable coefficient vectors, then change its mean to a signing.
+
+\section{Rounding the mean of a density}\label{sec:round}
+For a probability density $p$ on $\R^n$, define its shift distance by
+\[
+ \Delta(p,h)=\frac12\int_{\R^n}|p(x+h)-p(x)|\dd x.
+\]
+We use the same definition for a density on $\R^n$ with a finite set of auxiliary labels, summing the integral over the labels. It measures the change under translation, and lies between zero and one.
+
+\begin{lemma}[Adaptive rounding]\label{lem:round}
+Let $p$ be a probability density of mean zero supported in a compact convex set $K_0\subset\R^n$. Suppose $\Delta(p,5e_j)\le1/5$ for all $j$, where $e_j$ are the coordinate unit vectors. At step $j$, let an offset $\ell_j\in[-1/2,1/2]$ be prescribed as a function of the already chosen signs. Then there exist signs $\eps_j$ such that
+\[
+ a=(\eps_1+\ell_1,\ldots,\eps_n+\ell_n)\in K_0.
+\]
+\end{lemma}
+\begin{proof}
+We first make $n$ extra bits, in the order $n,n-1,\ldots,1$. In a step for coordinate $j$, put $h=(5/2)e_j$. Replace the current density $f(x,b)$ (with previous bit string $b$) by
+\[
+ \frac12\max\{f(x+h,b),f(x-h,b)\},\qquad
+ \frac12\min\{f(x+h,b),f(x-h,b)\},
+\]
+labelled by the new bit $0$ and $1$, respectively. Their sum is the average of the two translates. Thus this operation preserves mass, the mean of $x$, and all previous bit marginals (the probabilities of the individual bit values).
+
+Sorting two numbers cannot increase the sum of absolute differences between two pairs. Applying this fact pointwise to the two translated values of $f$ shows that the operation cannot increase any shift distance. The new bit has probability of being $1$ equal to $(1-\Delta(f,2h))/2$, which is at least $2/5$. Here we used $2\min(u,v)=u+v-|u-v|$.
+
+Now reverse the operations, in the order $1,\ldots,n$. Each point with new bit $0$ has at least one available parent $x\pm h$ with positive density at the preceding stage. Each point with bit $1$ has both parents available. Send the mass at bit $0$ to any available parent; divide the bit-$1$ mass between its two parents in whatever proportions we choose. If that mass is $\alpha\ge2/5$, the attainable mean displacements are $t h$ for $t$ in an interval contained in $[-1,1]$ of length $2\alpha\ge4/5$. The two desired coefficients
+\[
+ \frac{-1+\ell_j}{5/2},\qquad \frac{1+\ell_j}{5/2}
+\]
+are $4/5$ apart, and each outer gap to an endpoint of $[-1,1]$ is at most $4/5$. Hence the interval contains at least one of these two numbers. Choose the corresponding sign. The mean increases by $(\eps_j+\ell_j)e_j$.
+
+Each reversal leaves the other bits unchanged and sends densities only to available parents, so the remaining bit marginals and the necessary parent property persist. The resulting probability distribution is supported on the original set $K_0$ and has mean $a$. Convexity of $K_0$ puts that mean in $K_0$.
+\end{proof}
+
+For a continuously differentiable $f\ge0$ with $\int f^2=1$, the density $p=f^2$ satisfies
+\begin{equation}\label{eq:shift}
+ \Delta(p,h e_j)\le |h|\,\norm{\partial_j f}_{L^2}.
+\end{equation}
+Indeed, factor the difference of squares, apply Cauchy--Schwarz, and use $\norm{f(\cdot+h e_j)+f}_2\le2$. The remaining norm $\norm{f(\cdot+h e_j)-f}_2$ is at most $|h|\norm{\partial_j f}_2$ by the fundamental theorem of calculus and Cauchy--Schwarz along the translation segment.
+
+\section{A contracted walk}\label{sec:filter}
+For now suppose $v_i$ are unit vectors. Choose a small parameter $0<\sigma<1/2$, to be fixed at the end, and put $\lambda=1-\sqrt{1-\sigma^2}\le\sigma^2$. For a coefficient vector $x\in\R^n$ define linear maps $R_i:\R^n\to\R^d$ by
+\[
+ R_0x=0,\qquad R_ix=C_iR_{i-1}x+\sigma x_iv_i,
+ \qquad C_i=I-\lambda v_iv_i^T.
+\]
+The matrix $C_i$ contracts the component in direction $v_i$ and fixes all perpendicular components. The strictly lower triangular matrix $M$ is defined by
+\[
+ (Mx)_i=(\lambda/\sigma)v_i^TR_{i-1}x.
+\]
+Then, by construction,
+\begin{equation}\label{eq:increment}
+ R_ix-R_{i-1}x=\sigma(x_i-(Mx)_i)v_i.
+\end{equation}
+Our aim is to find $a$ with $a_i-(Ma)_i=\eps_i\in\{-1,1\}$, all $R_ia$ small in Euclidean norm, and $R_na$ small in infinity norm. Equation~\eqref{eq:increment} then identifies $R_ia/\sigma$ with the actual signed prefix.
+
+\paragraph{Three elementary estimates.} We write $X\preceq Y$ for real symmetric matrices when $Y-X$ is positive semidefinite, i.e. its quadratic form is nonnegative. First,
+\begin{equation}\label{eq:contract}
+ R_iR_i^T\preceq I,\qquad \norm{R_i e_j}_2\le\sigma\quad (j\le i).
+\end{equation}
+For the first claim, the cross terms in $R_iR_i^T$ vanish because $R_{i-1}e_i=0$. Inductively,
+\[
+ R_iR_i^T=C_iR_{i-1}R_{i-1}^TC_i+\sigma^2v_iv_i^T
+ \preceq C_i^2+\sigma^2v_iv_i^T=I,
+\]
+using $2\lambda-\lambda^2=\sigma^2$. For the second claim the impulse $R_je_j=\sigma v_j$ is followed only by contractions.
+
+Second, both the rows and the columns of $M$ have Euclidean norm at most $\sigma$:
+\begin{equation}\label{eq:M}
+ \norm{e_i^T M}_2\le\sigma,\qquad \norm{Me_j}_2\le\sigma.
+\end{equation}
+The row estimate follows from $\norm{R_{i-1}}_{2\to2}\le1$ and $\lambda/\sigma\le\sigma$. For the column estimate fix $j$, write $z_i=R_ie_j$, and use, for $i>j$,
+\[
+ \norm{z_{i-1}}_2^2-\norm{z_i}_2^2=\sigma^2(v_i^Tz_{i-1})^2.
+\]
+Summing this telescoping identity gives
+\[
+ \norm{Me_j}_2^2=\frac{\lambda^2}{\sigma^4}(\norm{z_j}_2^2-\norm{z_n}_2^2)\le\sigma^2.
+\]
+Finally, let $P_i$ be the orthogonal projection onto the row space of $R_i$ (the subspace of $\R^n$ spanned by its rows), and set $P_0=0$. Then
+\begin{equation}\label{eq:row}
+ \norm{R_ix}_2\le\norm{P_ix}_2,\qquad
+ \operatorname{im}P_t\subseteq\operatorname{im}P_s+\operatorname{span}(e_{s+1},\ldots,e_t)\quad(s<t).
+\end{equation}
+The first assertion follows from \eqref{eq:contract} and $R_i=R_iP_i$. The second follows by iterating the recursion on rows. Its two summands are orthogonal since $R_s$ only uses coordinates up to $s$.
+
+\section{Smooth cutoffs with a controlled derivative cost}\label{sec:cutoff}
+We now develop the density construction. For a positive diagonal matrix $Q=\operatorname{diag}(q_1,\ldots,q_n)$, define
+\[
+ |\nabla f|_Q^2=(\nabla f)^TQ\nabla f,\qquad
+ \mathcal D_Q f=\sum_j q_j\partial_{jj} f.
+\]
+Thus $\int |\nabla f|_Q^2=\sum_j q_j\norm{\partial_j f}_{L^2}^2$. We seek a bound proportional to $\tr Q=\sum_jq_j$ for every choice of positive weights. This flexibility will later control every shift distance simultaneously.
+
+We use standard Gaussian measure $\gamma$ on $\R^n$, with density $g(x)=(2\pi)^{-n/2}e^{-\norm{x}_2^2/2}$. We will use the following fact, proved in the appendix:
+\begin{equation}\label{eq:gci}
+ \gamma(U\cap W)\ge\gamma(U)\gamma(W)
+\end{equation}
+whenever $U,W$ are closed convex sets symmetric about zero and containing a neighbourhood of zero. This is the Gaussian correlation inequality.
+
+For any real matrix $D$ with $n$ columns, write $\norm{D}_F^2=\tr(DD^T)$ for its squared Frobenius norm, the sum of squares of its entries. For $\theta>0$ define
+\[
+ \norm{D}_\theta^2=\tr\bigl(D(I+Q/\theta)D^T\bigr).
+\]
+This norm controls both $\norm{D}_F^2$ and $\theta^{-1}\tr(DQD^T)$.
+
+\begin{lemma}[A cutoff for a short family of maps]\label{lem:cutoff}
+Suppose finitely many matrices $T_i$ of the same size are indexed by parameters $t_i\in[0,1]$, and
+\[
+ \norm{T_i}_\theta^2\le4,\qquad \norm{T_i-T_j}_\theta^2\le|t_i-t_j|.
+\]
+There are absolute constants $B_0,C_0$ and an even $C^2$ function $0\le\psi\le1$ with convex positive superlevel sets, such that
+\[
+ \int\psi^2\dd\gamma\ge1/128,\qquad
+ \max_i\norm{T_ix}_2\le B_0\ \ (x\in\operatorname{supp}\psi),
+ \qquad -\psi^2\mathcal D_Q\log\psi\le C_0\theta\ \ (\psi>0).
+\]
+\end{lemma}
+\begin{proof}
+The idea is to approximate each map along a binary subdivision of its parameter interval. At level zero choose one representative map. Bisect $[0,1]$ repeatedly, choosing a representative in each occupied interval and assigning shared endpoints to one interval. Stop when the distinct parameters are separated; equal parameters give equal maps. At each level $\ell\ge1$, form the list $\mathcal L_\ell$ of differences between each representative and its parent representative. At level zero the list consists of the root map. Each list has at most $2^\ell$ entries $D$, and $\norm{D}_\theta^2\le4\cdot2^{-\ell}$ (at level $\ell\ge1$, use the length of the parent interval). Every $T_i$ is a sum of one map per level along its path.
+
+Define an even convex polynomial
+\[
+ H(x)=\sum_{\ell\ge0}\sum_{D\in\mathcal L_\ell}2^{\ell/2}\norm{Dx}_2^4.
+\]
+For each path, the triangle inequality followed by H\"older's inequality gives
+\[
+ \norm{T_ix}_2\le\sum_\ell\norm{D_\ell x}_2
+ \le\left(\sum_{\ell\ge0}2^{-\ell/6}\right)^{3/4}H(x)^{1/4}.
+\]
+For a standard Gaussian vector $G$, diagonalising $D^TD$ and using $\E G_j^4=3$ and independence shows $\E\norm{DG}_2^4\le3\norm{D}_F^4$. Consequently $\E H(G)\le H_0:=48\sum_{\ell\ge0}2^{-\ell/2}$, an absolute constant.
+
+Here are the derivative estimates. For each entry $D$, put $c_D=2^{\ell/2}$, $s_D=\norm{Dx}_2^2$, $u_D=\tr(DQD^T)$, and $J=(\sum_Dc_Du_D^2)^{1/2}$. Counting entries by level gives $J^2\le16\theta^2\sum_\ell2^{-\ell/2}$. Since $\mathcal D_Qs_D=2u_D$ and $|\nabla s_D|_Q^2\le4u_Ds_D$, the product rule yields
+\[
+ \mathcal D_Q H\le12\sum_Dc_Du_Ds_D\le12J\sqrt H,
+ \qquad |\nabla H|_Q\le4\sum_Dc_Du_D^{1/2}s_D^{3/2}
+ \le4J^{1/2}H^{3/4}.
+\]
+The last two bounds are Cauchy--Schwarz and H\"older respectively. For the gradient estimate on $s_D$, use $DQD^T\preceq u_DI$.
+
+Set $b=4H_0$ and $\psi=(1-H/b)_+^3$, where $u_+=\max(u,0)$. This is $C^2$, even, and its positive superlevel sets are convex. Markov's inequality gives $\PP(H(G)\le b/2)\ge1/2$, where $\psi^2\ge1/64$. The support bound follows from $H\le b$ and the path estimate. Finally, on $H<b$ write $s=1-H/b$. Then
+\[
+ -\psi^2\mathcal D_Q\log\psi
+ =3s^5\mathcal D_QH/b+3s^4|\nabla H|_Q^2/b^2\le84J/\sqrt b\le C_0\theta.
+\]
+This proves all three assertions.
+\end{proof}
+
+\begin{lemma}[Combining cutoffs]\label{lem:product}
+Let $\psi_g$ be finitely many cutoffs satisfying the conclusions of Lemma~\ref{lem:cutoff}, with costs $C_0\theta_g$. Suppose their supports have bounded intersection. Then there is an even $C_c^2$ function $f\ge0$ supported in that intersection, with $\int f^2=1$, and
+\begin{equation}\label{eq:combine}
+ \int |\nabla f|_Q^2\le\frac14\tr Q+64C_0\sum_g\theta_g.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $Z=\int\prod_g\psi_g^2\dd\gamma$ and $f=Z^{-1/2}\sqrt g\prod_g\psi_g$, where $g$ in $\sqrt g$ is the Gaussian density. Integrating \eqref{eq:gci} over the levels of the functions gives, for each index $j$,
+\[
+ Z\ge\left(\int\psi_j^2\dd\gamma\right)\left(\int\prod_{h\ne j}\psi_h^2\dd\gamma\right)
+ \ge\frac1{128}\int\prod_{h\ne j}\psi_h^2\dd\gamma.
+\]
+To see the first inequality, write $\psi_h^2(x)=\int_0^1\one_{\{\psi_h^2(x)\ge t\}}\dd t$ and apply \eqref{eq:gci} to the superlevel set of $\psi_j^2$ and the intersection of the other superlevel sets. These sets contain a neighbourhood of zero for the cutoffs constructed above, for levels strictly between zero and one. The same argument for subfamilies gives $Z>0$.
+
+For $p=f^2$, integration by parts gives the identity
+\[
+ \int |\nabla f|_Q^2=-\frac14\int_{p>0}p\,\mathcal D_Q\log p.
+\]
+Indeed, $p\mathcal D_Q\log p=2f\mathcal D_Q f-2|\nabla f|_Q^2$ on $f>0$, and the right side vanishes on the zero set since $f\ge0$ is differentiable. Integrate, using compact support. Now $\log p=-\log Z+\log g+2\sum_h\log\psi_h$ on $p>0$. The Gaussian contributes $\tr Q/4$. For each cutoff use its pointwise derivative estimate and the ratio bound above:
+\[
+ \frac{1}{2Z}\int\prod_{h\ne j}\psi_h^2(-\psi_j^2\mathcal D_Q\log\psi_j)\dd\gamma
+ \le64C_0\theta_j.
+\]
+The integrand is interpreted as zero where the cutoff vanishes (the extended numerator is $-\psi_j\mathcal D_Q\psi_j+|\nabla\psi_j|_Q^2$). Adding proves \eqref{eq:combine}.
+\end{proof}
+
+\section{Grouping all Euclidean path constraints}\label{sec:group}
+We cannot simply use a cutoff for each time $i$: that would charge the same coordinates repeatedly. Instead, we group constraints by the eigenvalues of $P_i QP_i$ and by their variation in time. This section is the main linear-algebra step of the proof of Euclidean Steinitz.
+
+Put $r(u)=u/(1+u)$ and $\phi(u)=u/(1+u)^2$ for $u\ge0$. Functions of symmetric positive semidefinite matrices mean applying the function to their eigenvalues in an orthonormal eigenbasis. For a scale $\theta>0$, let
+\[
+ U_i=P_i QP_i/\theta,\qquad F_i=\phi(U_i),\qquad k_i=\norm{F_i}_\theta^2=\tr\bigl(r(U_i)\phi(U_i)\bigr).
+\]
+The last equality follows from $F_i=P_iF_iP_i$ and $(1+u)\phi(u)=r(u)$. The scale is temporarily suppressed in subscripts.
+
+\paragraph{Variation at one scale.} For $s<t$ define
+\[
+ E_\theta(s,t)=\tr r(U_s)^2-\tr r(U_t)^2+2\sum_{j=s+1}^t r(q_j/\theta)^2.
+\]
+These numbers add over adjacent intervals. We claim
+\begin{equation}\label{eq:var}
+ \norm{F_t-F_s}_\theta^2\le2 E_\theta(s,t).
+\end{equation}
+Here is the matrix identity behind the claim. For $Y\succeq0$, an orthogonal projection $P$, $U=PYP$, and $\Sigma=I+Y$,
+\begin{equation}\label{eq:id}
+ \norm{\Sigma^{1/2}(\phi(Y)-\phi(U))\Sigma^{1/2}}_F^2
+ =\tr r(Y)^2-\tr r(U)^2.
+\end{equation}
+Expand the square as a trace of a product. The first square term is $\tr r(Y)^2$. In the other square term we may replace $\Sigma$ by $P\Sigma P=P+U$, since $\phi(U)=P\phi(U)P$, giving $\tr r(U)^2$. The mixed term is $\tr(Y\phi(U))=\tr(U\phi(U))=\tr r(U)^2$ since $(1+u)^2\phi(u)=u$. This proves \eqref{eq:id}.
+
+To apply it, let $H$ be the projection onto the orthogonal sum on the right of \eqref{eq:row}. The diagonal nature of $Q$ gives
+\[
+ Y=HQH/\theta=U_s+N,\quad N=\sum_{s<j\le t}(q_j/\theta)e_je_j^T,
+ \qquad U_t=P_tYP_t.
+\]
+The ranges of $U_s$ and $N$ are orthogonal, so $\phi(Y)=F_s+\phi(N)$ and $\tr r(Y)^2=\tr r(U_s)^2+\tr r(N)^2$. For any symmetric $D=HDH$,
+\[
+ \norm{D}_\theta^2=\norm{D\Sigma^{1/2}}_F^2\le\norm{\Sigma^{1/2}D\Sigma^{1/2}}_F^2,
+\]
+because $\Sigma\succeq I$. Apply this to $F_t-F_s=(\phi(U_t)-\phi(Y))+\phi(N)$, using $\norm{A+B}_F^2\le2\norm A_F^2+2\norm B_F^2$. Equation~\eqref{eq:id} bounds the first term, and the second becomes $\tr r(N)^2$, since $\Sigma\phi(N)=r(N)$. The result is \eqref{eq:var}. In particular $E_\theta(s,t)\ge0$.
+
+\paragraph{Summing the scales.} Use dyadic scales $\theta=2^j$ for integers $j$. For every $u>0$,
+\begin{equation}\label{eq:dyad}
+ \sum_\theta r(u/\theta)\phi(u/\theta)\le1,
+ \qquad \sum_\theta\theta r(u/\theta)^2\le2u.
+\end{equation}
+Indeed, $r(x)-r(x/2)=x/((1+x)(2+x))$ is at least $r(x)\phi(x)$ and at least $\phi(x)/2$, as direct division shows. Sum these differences over dyadic scales; they telescope to one. For the second bound also use $\theta r(u/\theta)^2=u\phi(u/\theta)$.
+
+Write $k_i^\theta,F_i^\theta$ when displaying the scale. Since $\operatorname{rank}P_i\le d$, the first inequality in \eqref{eq:dyad} gives $\sum_\theta k_i^\theta\le d$. The second one, with $U_0=0$, gives $\sum_\theta\theta E_\theta(0,n)\le4\tr Q$.
+
+It suffices to keep the finite set of scales between $\min_jq_j/2$ and $\max_jq_j$. Each positive eigenvalue $u$ of $P_i QP_i$ is between the smallest and largest $q_j$. Choose the largest dyadic $\theta\le u$, so $1\le u/\theta<2$. On $[1,2]$, $\phi\ge2/9$ and $r\phi\ge1/8$. By checking the components of $x$ along each eigenvector of $P_i QP_i$, we obtain
+\begin{equation}\label{eq:recover}
+ \norm{P_ix}_2^2\le\frac{81}{4}\sum_{\theta:k_i^\theta\ge1/8}\norm{F_i^\theta x}_2^2.
+\end{equation}
+The zero eigenspace of $P_i QP_i$ is precisely the orthogonal complement of $\operatorname{im}P_i$, since $Q$ is positive definite.
+
+\paragraph{Grouping times at a scale.} At each retained scale, keep only times with $k_i^\theta\ge1/8$. Group these by the integer part of $16 E_\theta(0,i)$. There are at most $1+16 E_\theta(0,n)$ groups. Let $t_i$ be the fractional part. Within one group \eqref{eq:var} gives
+\[
+ \norm{F_i^\theta-F_j^\theta}_\theta^2\le|t_i-t_j|/8.
+\]
+Choose a representative with $k=k_j^\theta\ge1/8$. By the reverse triangle inequality and $k_i^\theta\ge1/8$, the ratio of any two norms in this group is between $1/2$ and $2$. Thus $k/4\le k_i^\theta\le4k$. The maps $T_i=F_i^\theta/\sqrt k$ satisfy the hypotheses of Lemma~\ref{lem:cutoff}. Its cutoff ensures $\norm{F_i^\theta x}_2^2\le4B_0^2k_i^\theta$ at every time of the group. On the intersection of all these supports, \eqref{eq:row}, \eqref{eq:recover} and $\sum_\theta k_i^\theta\le d$ now give
+\begin{equation}\label{eq:path}
+ \max_i\norm{R_i x}_2\le 9B_0\sqrt d.
+\end{equation}
+The sum of the cutoff costs, measured in units of $\theta$, is at most
+\begin{equation}\label{eq:budget}
+ \sum_\theta\theta(1+16E_\theta(0,n))\le 2\max_jq_j+64\tr Q\le66\tr Q,
+\end{equation}
+where the first sum is only over the finite retained scales. This is the crucial bound: it does not grow with the number of prefixes. The intersection of supports is bounded, since \eqref{eq:path} and the recursion imply $\sigma|x_i|\le\norm{R_ix}_2+\norm{R_{i-1}x}_2\le18B_0\sqrt d$.
+
+\section{Adding the terminal and feedback constraints}\label{sec:combine}
+The new point in the simultaneous theorem is that the terminal cube and the triangular feedback constraint can be imposed with the \emph{same} derivative budget. We simply add more cutoffs to those constructed in Section~\ref{sec:group}.
+
+For each nonzero row $b$ of $R_n$, use Lemma~\ref{lem:cutoff} with the single map $T=b$ and $\theta=bQb^T$. Since $\norm b_2\le1$ by \eqref{eq:contract}, we have $\norm{b}_\theta^2=\norm b_2^2+1\le2$. Its support ensures $|bx|\le B_0$. The sum of these extra scales is
+\[
+ \sum_b bQb^T=\tr(R_nQR_n^T)=\sum_jq_j\norm{R_ne_j}_2^2\le\sigma^2\tr Q.
+\]
+In particular the terminal constraint is $\norm{R_nx}_\infty\le B_0$.
+
+Next take the nonzero rows of $M/\sigma$ and repeat exactly the same construction. Their norms are at most one and the sum of their scales is at most $\tr Q$, by \eqref{eq:M}. This ensures $\norm{Mx}_\infty\le\sigma B_0$. Zero rows need no cutoff.
+
+We have now constructed, for each positive diagonal $Q$, a finite set of cutoffs with total cost at most $68\tr Q$. By Lemma~\ref{lem:product} there exist absolute $B,D\ge1$, independent of $\sigma,Q,n,d$, and an even nonnegative $C_c^2$ function $f_Q$ with $\int f_Q^2=1$ such that
+\begin{equation}\label{eq:density}
+ \begin{split}
+ &\max_i\norm{R_i x}_2\le B\sqrt d,\quad
+ \norm{R_nx}_\infty\le B,\quad \norm{Mx}_\infty\le B\sigma
+ \quad(x\in\operatorname{supp} f_Q),\\
+ &\sum_j q_j\norm{\partial_j f_Q}_{L^2}^2\le D\sum_j q_j.
+ \end{split}
+\end{equation}
+All the support constraints are linear norm inequalities and therefore define a common compact symmetric convex set, independent of $Q$.
+
+\paragraph{One density for every coordinate.} Choose an absolute dilation $A\ge100\sqrt{2D+1}$. For every probability vector $w=(w_1,\ldots,w_n)$ (nonnegative entries summing to one), apply \eqref{eq:density} with $q_j=w_j+1/n$, so $\sum_jq_j=2$. The density $p(x)=A^{-n}f_Q(x/A)^2$ is even and supported on the dilated common set $K_0$. By \eqref{eq:shift} and weighted Cauchy--Schwarz,
+\[
+ \sum_j w_j\Delta(p,5e_j)\le\frac5A\sum_jw_j\norm{\partial_j f_Q}_{L^2}
+ \le\frac5A\sqrt{2D}\le1/20.
+\]
+We explain why this gives one density with every shift distance at most $1/5$. Let $b(p)=(\Delta(p,5e_j))_{j=1}^n$ and consider the closed convex hull of all vectors $b(p)+u$, with $p$ an even density on $K_0$ and $u$ coordinatewise nonnegative. It contains the point $(1/20,\ldots,1/20)$: otherwise a separating linear functional, necessarily nonnegative on every coordinate by the upward closure, could be normalised to a probability vector $w$ and would contradict the preceding weighted inequality. This is the usual finite-dimensional separating hyperplane theorem. Approximating this point by a finite convex combination and discarding the nonnegative vectors gives a mixture of densities with weighted-average shift distances at most $1/10$ in every coordinate. Shift distance is convex under mixtures, by the triangle inequality inside its integral. The mixture therefore has $\Delta(p,5e_j)\le1/10$ for all $j$ and is still even and supported on $K_0$.
+
+\paragraph{Rounding.} Fix $0<\sigma<1/2$ small enough that $AB\sigma\le1/2$ (all constants in \eqref{eq:density} were independent of $\sigma$). For the density just obtained, $\norm{Ma}_\infty\le1/2$ on $K_0$. Apply Lemma~\ref{lem:round} with the adaptive offsets
+\[
+ \ell_i=\operatorname{clip}_{[-1/2,1/2]}\left(\sum_{j<i}M_{ij}a_j\right),\qquad a_j=\eps_j+\ell_j.
+\]
+Here clipping replaces a number outside the interval by its nearest endpoint. The offsets depend only on past signs, since $M$ is strictly lower triangular. The lemma produces $a\in K_0$. Then $|(Ma)_i|\le1/2$, so in fact none of the clips altered its argument. We have $a_i-(Ma)_i=\eps_i$. By \eqref{eq:increment} and $R_0=0$,
+\[
+ R_ka=\sigma\sum_{i\le k}\eps_iv_i.
+\]
+Using the dilated bounds in \eqref{eq:density} gives
+\[
+ \norm{\sum_i\eps_iv_i}_\infty\le AB/\sigma,
+ \qquad \max_k\norm{\sum_{i\le k}\eps_iv_i}_2\le (AB/\sigma)\sqrt d.
+\]
+This proves the simultaneous signing lemma for unit vectors. For vectors of norm at most one, replace $v_i\in\R^d$ by the unit vector $(v_i,\sqrt{1-\norm{v_i}_2^2})\in\R^{d+1}$. Apply the result and project away the final coordinate; neither norm increases, and $\sqrt{d+1}\le\sqrt{2d}$. Thus Lemma~\ref{lem:det} holds with $K=\sqrt2 AB/\sigma$, increased to at least one if necessary. Together with Section~\ref{sec:prob}, this completes the proof of Theorem~\ref{thm:main}.
+
+\section{Sharpness at a common scale}\label{sec:sharp}
+For completeness, we prove the matching worst-case estimate when $R=L=t$. There are absolute constants $c,C,C_1>0$ such that, for every $d\ge1$, $t\ge c_0$ and $n\ge C_1t^2$,
+\[
+ e^{-Cn/t^2}\le
+ \inf_{\norm{v_i}_2\le1}\PP\left(\norm{S_n}_\infty\le t,\ \max_k\norm{S_k}_2\le t\sqrt d\right)
+ \le e^{-cn/t^2}.
+\]
+The lower bound is Theorem~\ref{thm:main}, since $\tau\le n$. For the upper bound we construct a sequence of coordinate unit vectors, padding with zero vectors if necessary.
+
+Let $Z$ be the sum of $m$ independent fair signs. Expanding moments gives $\E Z^2=m$ and $\E Z^4=3m^2-2m\le3m^2$. From Cauchy--Schwarz,
+\[
+ m\le m/2+\sqrt{\E Z^4\,\PP(Z^2\ge m/2)},
+\]
+so $\PP(Z^2\ge m/2)\ge1/12$. It follows that
+\[
+ \E e^{-Z^2/m}\le1-\kappa,\qquad \kappa=(1-e^{-1/2})/12>0.
+\]
+Choose $m=\lceil 8t^2/\kappa\rceil$, and assume $n\ge2m$, which follows by choosing $C_1$ large enough. There are two cases.
+
+If $d\ge\lfloor n/m\rfloor$, use $m$ copies of each of $h=\lfloor n/m\rfloor$ different coordinate vectors, consecutively, and pad with zeros. The $h$ terminal coordinates are independent copies of $Z$. Since $m/2>t^2$, each satisfies $|Z|\le t$ with probability at most $11/12$. Thus the joint event has probability at most $(11/12)^h\le e^{-cn/t^2}$.
+
+If $d<\lfloor n/m\rfloor$, use $b=\lfloor n/(md)\rfloor$ blocks, each consisting of $m$ cycles through $e_1,\ldots,e_d$. Pad with zeros. If the prefix bound holds, the displacement across each block has norm at most $2t\sqrt d$, by subtracting its two boundary sums. In each block the displacement has independent coordinates $Z_j$ distributed as $Z$. By Markov's inequality applied to the exponential,
+\[
+ \PP\left(\sum_j Z_j^2\le4t^2d\right)
+ \le e^{4t^2d/m}(1-\kappa)^d\le e^{-\kappa d/2}.
+\]
+The block displacements are independent, so the probability is at most $e^{-\kappa db/2}\le e^{-cn/t^2}$, since $b\ge n/(2md)$. This proves sharpness uniformly over the dimension, for a common radius parameter. The theorem itself allows different $R$ and $L$; the sharpness assertion here concerns only $R=L$.
+
+\appendix
+\section{Gaussian correlation, proved from scratch}\label{app:gci}
+We give the Gaussian correlation proof needed in Section~\ref{sec:cutoff}, following Royen's determinant-interpolation idea. It uses Gaussian integration, determinants, and uniqueness of Laplace transforms; the latter is explained below. This appendix makes the main proof independent of any external discrepancy or Gaussian correlation theorem.
+
+First prove correlation for two groups of absolute-value constraints on a centred Gaussian vector $X\in\R^m$ with positive definite covariance $\Sigma$. Divide the coordinates into two groups, and interpolate by
+\[
+ \Sigma(s)=\begin{pmatrix}A&sB\\sB^T&C\end{pmatrix},\qquad 0\le s\le1,
+\]
+where $\Sigma(1)=\Sigma$. These matrices are positive definite by convexity, and at $s=0$ the groups are independent. Write $X(s)\sim N(0,\Sigma(s))$, and for $x\in(0,\infty)^m$ set
+\[
+ F_s(x)=\PP\left(X_j(s)^2/2\le x_j\text{ for every }j\right).
+\]
+We show $F_1(x)\ge F_0(x)$, which is the desired assertion for the two groups.
+
+Let $t_j>0$, $T=\operatorname{diag}(t_j)$, and $D(s,t)=\det(I+\Sigma(s)T)$. A Gaussian integral, computed by diagonalising the positive definite quadratic form in its exponent, gives
+\[
+ \E e^{-\sum_jt_jX_j(s)^2/2}=D(s,t)^{-1/2}.
+\]
+Integrating the distribution function over $x$ and interchanging integrals gives
+\begin{equation}\label{eq:LT}
+ \int_{(0,\infty)^m}e^{-t\cdot x}F_s(x)\dd x
+ =\frac{D(s,t)^{-1/2}}{\prod_j t_j}.
+\end{equation}
+Indeed, conditional on a realised vector of squares, each coordinate integral from $X_j(s)^2/2$ to infinity contributes $t_j^{-1}e^{-t_j X_j(s)^2/2}$.
+
+\paragraph{The determinant derivative has positive coefficients.} Expanding by multilinearity in the columns,
+\[
+ D(s,t)=\sum_{J\subseteq[m]}\det(\Sigma(s)_J)\prod_{j\in J}t_j,
+\]
+where $\Sigma(s)_J$ is the principal submatrix and the empty minor equals one. Every minor is nonincreasing in $s$. To see this for a minor meeting both groups, use block elimination to write its determinant as
+\[
+ \det(A_J)\det(C_J)\det(I-s^2A_J^{-1/2}B_J C_J^{-1}B_J^TA_J^{-1/2}).
+\]
+Here the blocks are the restrictions to the selected coordinates. The symmetric matrix after $s^2$ is positive semidefinite, with eigenvalues in $[0,1)$ by positivity of the Schur complement at $s=1$ (or by block elimination of the quadratic form). Hence the last determinant is a product of nonnegative decreasing factors. A minor contained in one group is constant. Define $c_J(s)=-\partial_s\det(\Sigma(s)_J)\ge0$. Differentiation yields
+\begin{equation}\label{eq:derivative}
+ \partial_s\left(\frac{D(s,t)^{-1/2}}{\prod_jt_j}\right)
+ =\frac12\sum_J c_J(s)\frac{D(s,t)^{-3/2}}{\prod_{j\notin J}t_j}.
+\end{equation}
+
+\paragraph{Each term is the transform of a nonnegative function.} Take three independent copies of $X(s)$ and sum their coordinatewise squared halves. The resulting random vector has a nonnegative density $h_s$ on the positive orthant: one copy of the squares has a density by the ordinary change of variables on each orthant, and three independent copies have the convolution density. Its Laplace transform is $D(s,t)^{-3/2}$ by independence. For $J\subseteq[m]$ put
+\[
+ H_{J,s}(x)=\int_{0\le y_j\le x_j\ (j\notin J)} h_s(x_J,y_{J^c})\prod_{j\notin J}\dd y_j.
+\]
+Integrating against $e^{-t\cdot x}$ gives $D(s,t)^{-3/2}/\prod_{j\notin J}t_j$, by the same elementary integration as in \eqref{eq:LT}. Integrate \eqref{eq:derivative} over $0\le s\le1$. By Tonelli's theorem, the transform of $F_1-F_0$ is therefore the transform of the nonnegative function
+\[
+ H(x)=\frac12\sum_J\int_0^1 c_J(s)H_{J,s}(x)\dd s.
+\]
+All transforms at strictly positive $t$ are finite by the displayed formulas. The Gaussian square densities may be chosen jointly measurable in $s$ and $x$, for instance by the explicit change-of-variables formula and convolution.
+
+\paragraph{Why equality of these transforms implies equality almost everywhere.} If a measurable function $f$ has $\int e^{-t\cdot x}|f(x)|\dd x<\infty$ for every $t_j>0$ and all its Laplace transforms vanish, take the finite signed measure with density $e^{-\sum_jx_j}f(x)$, and send it to the unit cube by $z_j=e^{-x_j}$. Every monomial has integral zero under this measure, using the transforms at $t_j=1+k_j$ for nonnegative integers $k_j$. Polynomials are uniformly dense in the continuous functions on the cube (for example, by multivariate Bernstein polynomial approximation). Thus every continuous function integrates to zero, and the finite signed measure is zero. The change of variables is injective, so $f=0$ almost everywhere. Applying this to $f=F_1-F_0-H$ shows $F_1-F_0=H\ge0$ almost everywhere. Since each Gaussian coordinate has a continuous distribution, $F_1$ and $F_0$ are continuous on the positive orthant, so $F_1\ge F_0$ everywhere there.
+
+For a singular covariance, add independent Gaussian noise of variance $\delta$ to each coordinate and let $\delta\downarrow0$. For positive thresholds the boundary of the box has probability zero, including for identically zero coordinates, so the inequalities pass to the limit. This proves correlation for two finite collections of absolute-value constraints on arbitrary jointly centred Gaussian variables.
+
+\paragraph{From slabs to convex sets.} A closed symmetric convex set containing a neighbourhood of zero is an intersection of slabs $\{x:|u^Tx|\le a\}$ with $a>0$. Indeed, separate each exterior point from the set by a hyperplane; symmetry gives the opposite hyperplane, and the neighbourhood of zero ensures positive width. A countable subcollection suffices by the countable base of Euclidean space applied to the open complements. Approximate each of the two sets by finite intersections of its slabs, decreasing to the set. For a Gaussian vector, all the slab observations $u^TX$ are jointly centred Gaussian. Apply the two-group inequality just proved and pass to the decreasing limit. This gives \eqref{eq:gci} and completes the appendix.
+
+\section*{Provenance}
+The deterministic proof adapts the contracted-trajectory, weighted spectral grouping and cutoff argument in Lawrence Hollom, \emph{The Euclidean Steinitz Bound} (the supplied exposition of OpenAI's Euclidean Steinitz--Bergstr\"om theorem, September 2026). The mean-rounding method is from the elementary Koml\'os proofs of S. R. Karingula and S. Lovett (\href{https://arxiv.org/abs/2609.20979}{arXiv:2609.20979}) and Hollom (\href{https://arxiv.org/abs/2611.03427}{arXiv:2611.03427}). The appendix follows the determinant method of Thomas Royen, as explained by R. Lata\l a and D. Matlak, \emph{Royen's proof of the Gaussian correlation inequality}, \href{https://arxiv.org/abs/1512.08776}{arXiv:1512.08776}. The extra terminal and feedback cutoffs in Section~\ref{sec:combine} and the block probability amplification in Section~\ref{sec:prob} are the deductions used to obtain the joint probability theorem here. No claim of priority is made.
+\end{document}
